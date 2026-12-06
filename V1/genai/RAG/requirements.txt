@@ -4,4 +4,4 @@ fastapi
 uvicorn
 openai
 python-dotenv
-requestsers
+requests

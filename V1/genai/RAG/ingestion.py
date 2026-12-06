@@ -1,7 +1,7 @@
 # print("Hello, World!")
 import os
 import chromadb
-from langchain_text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIKI_FOLDER = os.path.join(HERE, "..", "wiki_pages")     # the pages we load
@@ -10,7 +10,7 @@ COLLECTION_NAME = "runbookdata"                          # the orchestrator read
 
 splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50) # creates "chunks" of text from the pages we load
 client = chromadb.PersistentClient(path=DB_FOLDER) # creates a persistent ChromaDB client that saves its data to disk
-collection = client.create_collection(name=COLLECTION_NAME, metadata={"hnsw:space": "cosine"}) # gets or creates the collection
+collection = client.get_or_create_collection(name=COLLECTION_NAME, metadata={"hnsw:space": "cosine"}) # gets or creates the collection
 
 # looping through the files in the wiki folder and loading them into ChromaDB
 ids = []
@@ -30,5 +30,5 @@ for file in sorted(os.listdir(WIKI_FOLDER)): # sort the files so that they are a
         ids.append(f"{file}-{number + 1}")
         documents.append(title + "\n" + chunk)           # the title in front of every chunk
         metadatas.append({"file": file, "title": title})
-collection.add(ids=ids, documents=documents, metadatas=metadatas) # store the chunks in ChromaDB
+collection.upsert(ids=ids, documents=documents, metadatas=metadatas) # store the chunks in ChromaDB
 print("Collection ready. Items inside:", collection.count())
