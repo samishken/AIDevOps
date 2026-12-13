@@ -10,7 +10,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from pyexpat.errors import messages
 
-SERVER = "http://127.0.0.1:8002/mcp"  # MCP server URL
+# SERVER = "http://127.0.0.1:8002/mcp"  # Custom MCP server URL
+SERVER = "http://127.0.0.1:8080/mcp"  # Default MCP server URL
 
 app = FastAPI()  # (client side)Create the FastAPI application that the @app.post routes attach to
 load_dotenv()  # Load environment variables from a .env file if present
@@ -19,7 +20,8 @@ MODEL = "claude-opus-5-5"  # LLM model to use for the agent
 claude = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
 
-class Question(BaseModel):  # Only accept a question as input to the /ask endpoint must be sting format
+# Only accept a question as input to the /ask endpoint must be sting format
+class Question(BaseModel):
     query: str
 
 # **MCP Client** is a Python client library that allows you to interact with the MCP server.
