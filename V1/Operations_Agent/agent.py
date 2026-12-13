@@ -1,4 +1,6 @@
 # For Agent to work I need Prompt, LLM & MCP Client,
+# in this file I will create a FastAPI application that will handle the /ask endpoint, which will receive a question from the user, send it to the LLM (Claude), and return the response to the user.
+# It has the Agent, MCP Client, MCP Server, and LLM (Claude) all working together to answer the user's question.
 import os
 import uvicorn
 import anthropic
@@ -20,6 +22,8 @@ claude = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 class Question(BaseModel):  # Only accept a question as input to the /ask endpoint must be sting format
     query: str
 
+# **MCP Client** is a Python client library that allows you to interact with the MCP server.
+# It provides methods for listing available tools and calling specific tools on the server.
 # Why use async and await?
 # The `async` and `await` keywords are used in Python to define asynchronous functions and to wait for the completion of asynchronous operations, respectively.
 # This allows for non-blocking code execution, which is particularly useful in web applications where you want to handle multiple requests concurrently without waiting for
@@ -47,7 +51,7 @@ async def ask_llm(messages, tools_list):
         messages=messages
     )
 
-# mcp
+# connect to the MCP server and run the tool that the LLM has selected
 async def run_tool(tool):
     async with Client(SERVER) as mcp:
         response = await mcp.call_tool(tool.name, tool.input)  # mcp server is connecting to k8s and get the response from the tool
@@ -60,6 +64,7 @@ def tools_process(response):
         if block.type == "tool_use"
     ]
 
+# Agent
 # Why do we need @ The `@` symbol in Python is used to denote a decorator.
 # In the context of FastAPI, decorators are used to define routes for your web application.
 @app.post("/ask")
