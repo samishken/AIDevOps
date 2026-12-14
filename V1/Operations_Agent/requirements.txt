@@ -4,3 +4,4 @@ uvicorn
 mcp>=2,<3
 anthropic 
 dotenv
+streamlit
