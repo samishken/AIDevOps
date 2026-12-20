@@ -1,3 +1,6 @@
+# Context layer organizes and retrieves short-term or persistent information, 
+# while the agent uses that information for continuity across interactions. 
+# It is not exactly the agent’s memory itself.
 import requests
 import uvicorn
 from fastapi import FastAPI
