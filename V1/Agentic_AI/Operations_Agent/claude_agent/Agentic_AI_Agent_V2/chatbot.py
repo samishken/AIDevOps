@@ -3,7 +3,7 @@ import uuid
 import requests
 import streamlit as st
 
-CONTEXT = "http://127.0.0.1:9100"
+CONTEXT = "http://127.0.0.1:9100" # sening (connecting) to custom CONTEXT Layer
 
 
 def show(role, text):                                                   # draw one chat message

@@ -8,9 +8,10 @@ from dotenv import load_dotenv
 from mcp import Client
 from fastapi import FastAPI
 from pydantic import BaseModel
-from pyexpat.errors import messages
 
-SERVERS = ["http://127.0.0.1:8080/mcp", "http://127.0.0.1:8002/mcp"] # Custom and default MCP server URL
+SERVERS = ["http://127.0.0.1:8002/mcp",   # custom k8s MCP server (k8s_mcp_server.py)
+           "http://127.0.0.1:8080/mcp"]   # default k8s MCP server (k8s_default_mcp_server.py)
+# Run only the server(s) you want: the agent skips any that are not running.
 
 WHERE = {}
 app = FastAPI()  # (client side)Create the FastAPI application that the @app.post routes attach to
@@ -36,11 +37,15 @@ class Question(BaseModel):
 # this function is used to list the tools available in the MCP server
 async def list_tools():
     tools = []
+    WHERE.clear()  # forget tools of servers that have been stopped since the last question
     for url in SERVERS:
-        async with Client(url) as mcp:  # Create an asynchronous context for the MCP client
-            for tool in (await mcp.list_tools()).tools:  # Await the list of tools from the MCP server
-                tools.append({"name": tool.name, "description": tool.description, "input_schema": tool.input_schema})
-                WHERE[tool.name] = url  # Store the URL of the MCP server for each tool
+        try:
+            async with Client(url) as mcp:  # Create an asynchronous context for the MCP client
+                for tool in (await mcp.list_tools()).tools:  # Await the list of tools from the MCP server
+                    tools.append({"name": tool.name, "description": tool.description, "input_schema": tool.input_schema})
+                    WHERE[tool.name] = url  # Store the URL of the MCP server for each tool
+        except Exception as error:  # this server is not running: skip it and use the others
+            print(f"MCP server {url} is not reachable, skipping it: {error}")
 
     return tools  # Return the list of tools with their names, descriptions, and input schemas
 
