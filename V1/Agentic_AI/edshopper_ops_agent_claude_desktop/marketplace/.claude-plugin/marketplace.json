@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-marketplace.json",
+  "name": "edshopper-marketplace",
+  "owner": { "name": "EDUeki Learning" },
+  "description": "Local marketplace for the edshopper Operations Agent.",
+  "plugins": [
+    { "name": "edshopper-ops", "source": "./edshopper-ops", "description": "Operations Agent for edshopper: Kubernetes, Grafana, CloudWatch Logs and read-only GitHub Actions MCP servers, skills and a guard hook." }
+  ]
+}

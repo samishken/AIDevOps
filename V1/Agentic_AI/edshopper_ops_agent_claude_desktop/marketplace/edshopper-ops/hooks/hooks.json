@@ -1,0 +1,10 @@
+{
+  "description": "Guardrail: AWS and Kubernetes only through the MCP servers with the read-only identity; GitHub only through the read-only MCP tools.",
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/guard.py" } ] },
+      { "matcher": "mcp__plugin_edshopper-ops_cloudwatch__.*", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/guard.py" } ] },
+      { "matcher": "mcp__plugin_edshopper-ops_github.*", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/guard.py" } ] }
+    ]
+  }
+}

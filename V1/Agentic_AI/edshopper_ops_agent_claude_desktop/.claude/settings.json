@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "mcp__plugin_edshopper-ops_k8s__list_deployments",
+      "mcp__plugin_edshopper-ops_k8s__list_pods",
+      "mcp__plugin_edshopper-ops_k8s__get_pod_logs",
+      "mcp__plugin_edshopper-ops_k8s__get_events",
+      "mcp__plugin_edshopper-ops_grafana__list_datasources",
+      "mcp__plugin_edshopper-ops_grafana__query_prometheus",
+      "mcp__plugin_edshopper-ops_grafana__list_prometheus_metric_names",
+      "mcp__plugin_edshopper-ops_grafana__list_prometheus_label_values",
+      "mcp__plugin_edshopper-ops_grafana__search_dashboards",
+      "mcp__plugin_edshopper-ops_cloudwatch__describe_log_groups",
+      "mcp__plugin_edshopper-ops_cloudwatch__execute_log_insights_query",
+      "mcp__plugin_edshopper-ops_cloudwatch__get_logs_insight_query_results",
+      "mcp__plugin_edshopper-ops_cloudwatch__analyze_log_group",
+      "mcp__plugin_edshopper-ops_github__actions_list",
+      "mcp__plugin_edshopper-ops_github__actions_get",
+      "mcp__plugin_edshopper-ops_github__get_job_logs",
+      "mcp__plugin_edshopper-ops_github-prs__list_pull_requests",
+      "mcp__plugin_edshopper-ops_github-prs__pull_request_read",
+      "Edit(/reports/**)"
+    ],
+    "deny": [
+      "mcp__plugin_edshopper-ops_grafana__grafana_api_request",
+      "mcp__plugin_edshopper-ops_github__actions_run_trigger",
+      "mcp__plugin_edshopper-ops_github-prs__merge_pull_request",
+      "mcp__plugin_edshopper-ops_github-prs__update_pull_request",
+      "mcp__plugin_edshopper-ops_github-prs__create_pull_request",
+      "mcp__plugin_edshopper-ops_github-prs__add_comment_to_pending_review",
+      "mcp__plugin_edshopper-ops_github-prs__pull_request_review_write",
+      "Bash(aws *)",
+      "Bash(kubectl *)",
+      "Bash(eksctl *)",
+      "Bash(helm *)",
+      "Bash(gh *)",
+      "Bash(git push *)",
+      "Read(~/.edshopper-ops/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.aws/**)",
+      "Edit(/.claude/**)",
+      "Edit(/marketplace/**)"
+    ],
+    "ask": [
+      "mcp__plugin_edshopper-ops_k8s__restart_deployment"
+    ]
+  },
+  "enabledPlugins": {
+    "edshopper-ops@edshopper-marketplace": true
+  }
+}

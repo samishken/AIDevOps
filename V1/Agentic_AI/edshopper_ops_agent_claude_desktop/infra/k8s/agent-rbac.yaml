@@ -1,0 +1,38 @@
+# GUARDRAIL: the identity the agent uses in the cluster. It can look at edshopper and nothing else.
+# No secrets, no other namespaces, no delete, no exec.
+# The one change it may make is "patch deployments" in edshopper, which a rollout restart needs.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ops-agent
+  namespace: edshopper
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ops-agent
+  namespace: edshopper
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events", "services"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ops-agent
+  namespace: edshopper
+subjects:
+  - kind: ServiceAccount
+    name: ops-agent
+    namespace: edshopper
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ops-agent
