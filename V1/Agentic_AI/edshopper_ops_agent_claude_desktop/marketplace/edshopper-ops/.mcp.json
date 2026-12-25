@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "k8s": { "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/run.sh", "k8s"] },
+    "grafana": { "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/run.sh", "grafana"] },
+    "cloudwatch": { "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/run.sh", "cloudwatch"] },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/x/actions/readonly",
+      "headers": { "Authorization": "Bearer ${user_config.github_token}" }
+    },
+    "github-prs": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/x/pull_requests/readonly",
+      "headers": { "Authorization": "Bearer ${user_config.github_token}" }
+    }
+  }
+}

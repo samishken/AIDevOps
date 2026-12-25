@@ -1,0 +1,18 @@
+# Fluent Bit runs on every node, reads the container log files and sends them to CloudWatch Logs.
+serviceAccount:
+  create: true
+  name: fluent-bit                    # 02-logging.sh gives this account its AWS permission (EKS Pod Identity)
+
+input:
+  path: "/var/log/containers/*_edshopper_*.log"     # only edshopper's namespace: less noise, less cost
+
+filter:
+  mergeLog: "On"                      # the app writes JSON lines: turn them into fields ...
+  mergeLogKey: "data"                 # ... under "data": data.level, data.service, data.message
+  keepLog: "Off"
+
+cloudWatchLogs:
+  enabled: true
+  logGroupName: /edshopper/app        # region and retention are set by 02-logging.sh
+  logStreamPrefix: "shop-"
+  autoCreateGroup: false

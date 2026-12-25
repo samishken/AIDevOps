@@ -1,0 +1,13 @@
+# Exposes the web front end on every node's public IP at port 30080 (no load balancer, no domain).
+# The node security group must allow 30080 from your IP: see scripts/07-public.sh.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-public
+  namespace: edshopper
+  labels: { app: web, part-of: edshopper }
+spec:
+  type: NodePort
+  selector: { app: web }
+  ports:
+    - { name: http, port: 8080, targetPort: 8080, nodePort: 30080 }

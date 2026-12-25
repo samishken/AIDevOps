@@ -1,0 +1,13 @@
+# Tells Prometheus to read /metrics from every service of edshopper.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: edshopper
+  namespace: edshopper
+spec:
+  selector:
+    matchLabels: { part-of: edshopper }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "edshopper-ops",
+  "displayName": "edshopper Operations Agent",
+  "version": "1.2.0",
+  "description": "Claude as the Operations Agent for edshopper on EKS: MCP servers for Kubernetes, Grafana, CloudWatch and read-only GitHub Actions, seven skills and a guard hook.",
+  "author": {
+    "name": "EDUeki Learning"
+  },
+  "keywords": [
+    "devops",
+    "kubernetes",
+    "eks",
+    "grafana",
+    "cloudwatch",
+    "github-actions",
+    "mcp"
+  ],
+  "userConfig": {
+    "github_token": {
+      "type": "string",
+      "title": "GitHub read-only token",
+      "description": "Fine-grained personal access token with read-only access: Actions, Pull requests and Contents. Never use a token that can write.",
+      "sensitive": true,
+      "required": false
+    },
+    "github_repo": {
+      "type": "string",
+      "title": "Default GitHub repository",
+      "description": "owner/name, used when the question does not name a repository.",
+      "required": false
+    }
+  }
+}

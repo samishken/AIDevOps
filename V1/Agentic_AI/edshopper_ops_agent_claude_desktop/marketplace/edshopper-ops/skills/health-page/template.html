@@ -1,0 +1,272 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>edshopper Health</title>
+<style>
+  /* layout: header with status and age, numbers, problems, service cards, charts, tables */
+  :root { --page:#f4f5f3; --panel:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --line:#e1e0dc;
+          --web:#2a78d6; --catalog:#eb6834; --cart:#1baf7a; --payment:#eda100; --good:#0ca30c; --warn:#fab219; --bad:#d03b3b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page:#0d0d0d; --panel:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --line:#33332f;
+          --web:#3987e5; --catalog:#d95926; --cart:#199e70; --payment:#c98500; color-scheme:dark } }
+  :root[data-theme="dark"] { --page:#0d0d0d; --panel:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --line:#33332f;
+          --web:#3987e5; --catalog:#d95926; --cart:#199e70; --payment:#c98500; color-scheme:dark }
+  body { margin:0; background:var(--page); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding-block:20px 32px; padding-inline:16px; }
+  h1 { font-size:22px; margin:0; letter-spacing:-.3px; } h2 { font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--ink2); margin:26px 0 10px; }
+  header { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .brand { background:#fff; border-radius:10px; padding:5px 10px; display:inline-flex; } .brand img { height:30px; width:auto; display:block; }
+  .pill { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--panel); border-radius:99px; padding:4px 12px; font-weight:600; text-transform:capitalize; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; display:inline-block; background:var(--ink2); }
+  .good .dot, .dot.good { background:var(--good); } .warn .dot, .dot.warn { background:var(--warn); } .bad .dot, .dot.bad { background:var(--bad); }
+  .age { margin-left:auto; display:inline-flex; align-items:center; gap:7px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  .note { border:1px solid var(--warn); border-radius:10px; padding:9px 14px; margin-top:14px; background:var(--panel); }
+  .history { display:flex; gap:3px; align-items:center; margin-top:12px; color:var(--ink2); font-size:12px; flex-wrap:wrap; }
+  .history i { width:9px; height:18px; border-radius:3px; background:var(--ink2); }
+  .history i.good { background:var(--good) } .history i.warn { background:var(--warn) } .history i.bad { background:var(--bad) }
+  .grid { display:grid; gap:12px; }
+  .tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  @media (max-width:760px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+  .charts { grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0; }
+  .label { color:var(--ink2); font-size:12px; } .value { font-size:28px; font-weight:700; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
+  .sub { color:var(--ink2); font-size:12px; min-height:18px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; font-variant-numeric:tabular-nums; }
+  .meter { height:7px; border-radius:4px; background:var(--line); margin:3px 0 8px; position:relative; }
+  .meter b { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--ink2); } .meter b.high { background:var(--bad); }
+  .meter u { position:absolute; left:80%; top:-2px; bottom:-2px; width:1px; background:var(--ink2); }
+  .name { font-weight:700; display:flex; align-items:center; gap:7px; margin-bottom:8px; }
+  .state { margin-left:auto; font-weight:400; display:inline-flex; align-items:center; gap:5px; }
+  .swatch { width:10px; height:10px; border-radius:3px; display:inline-block; }
+  svg { width:100%; height:auto; display:block; overflow:visible; } svg text { fill:var(--ink2); font-size:11px; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--ink2); margin-top:4px; }
+  .legend span { display:inline-flex; gap:5px; align-items:center; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th,td { text-align:left; padding:6px 12px 6px 0; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--ink2); font-weight:600; font-size:12px; }
+  code { font-family:ui-monospace,Menlo,monospace; font-size:12px; overflow-wrap:anywhere; }
+  details { margin-top:6px; } summary { cursor:pointer; color:var(--ink2); font-size:12px; }
+  #tip { position:fixed; pointer-events:none; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.18); z-index:5; font-variant-numeric:tabular-nums; }
+  #tip[hidden] { display:none; }
+  footer { color:var(--ink2); font-size:12px; margin-top:24px; }
+</style>
+<main>
+  <header>
+    <span class="brand"><img src="LOGO_DATA" alt="edshopper"></span>
+    <h1>Health</h1>
+    <span class="pill" id="status"><i class="dot"></i><span></span></span>
+    <span class="age" id="age"><i class="dot"></i><span></span></span>
+  </header>
+  <div class="note" id="note" hidden></div>
+  <p id="summary"></p>
+  <div class="history" id="history"></div>
+  <h2>Key numbers</h2><div class="grid tiles" id="tiles"></div>
+  <div class="sub" style="margin-top:8px">Orders, revenue and payment success are counted from the payment log lines in CloudWatch.</div>
+  <h2>Needs attention</h2><div class="grid" id="problems"></div>
+  <h2>Services</h2><div class="grid cards" id="services"></div>
+  <h2>Last 30 minutes</h2><div class="grid charts" id="charts"></div>
+  <h2>Error log lines, last 15 minutes</h2><div class="panel scroll"><table id="errors"></table></div>
+  <h2>Warning events</h2><div class="panel scroll"><table id="events"></table></div>
+  <h2>Pods</h2><div class="panel scroll"><table id="pods"></table></div>
+  <footer>Sources: Kubernetes, Prometheus (through Grafana) and CloudWatch Logs. This page is a snapshot taken by the Operations Agent. The age at the top counts up; the numbers change only when the page is rebuilt.</footer>
+</main>
+<div id="tip" hidden></div>
+<script type="application/json" id="data">{}</script>
+<script>
+const data = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined && text !== null) n.textContent = text; if (cls) n.className = cls; return n; };
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; };
+const known = v => v !== null && v !== undefined;
+const show = (v, unit = "") => (known(v) ? v.toLocaleString() + unit : "–");
+const LEVEL = { healthy: "good", degraded: "warn", down: "bad" };
+const k = data.kpis || {};
+
+// header
+if (LEVEL[data.status]) $("status").classList.add(LEVEL[data.status]);
+$("status").lastElementChild.textContent = data.status || "no data yet";
+$("summary").textContent = data.summary || "No data yet. Ask the agent to create the health page.";
+function notice(text) { $("note").hidden = false; $("note").textContent = text; }
+if ((data.missing || []).length) notice("Not available in this snapshot: " + data.missing.join(", ") + ". Those parts show no data.");
+function tickAge() {
+  if (!data.generated_at) return;
+  const taken = new Date(data.generated_at), minutes = Math.max(0, Math.floor((Date.now() - taken) / 60000));
+  const ago = minutes < 1 ? "just now" : minutes < 60 ? minutes + " min ago" : minutes < 2880 ? Math.floor(minutes / 60) + " h ago" : Math.floor(minutes / 1440) + " days ago";
+  $("age").firstElementChild.className = "dot " + (minutes < 15 ? "good" : minutes < 60 ? "warn" : "bad");
+  $("age").lastElementChild.textContent = "Snapshot " + taken.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · " + ago;
+  if (minutes >= 60) notice("This snapshot is old. Ask the agent to refresh the health page before acting on it.");
+}
+tickAge(); setInterval(tickAge, 15000);
+
+const history = data.history || [];
+if (history.length > 1) {
+  $("history").append(el("span", "Last " + history.length + " checks "));
+  history.forEach(h => { const bar = el("i", null, LEVEL[h.status] || ""); bar.title = new Date(h.at).toLocaleString() + ": " + h.status; $("history").append(bar); });
+}
+
+// key numbers
+function spark(values) {
+  if (!values || values.length < 2) return null;
+  const W = 150, H = 26, max = Math.max(...values, 1);
+  const points = values.map((v, i) => (i * W / (values.length - 1)) + "," + (H - 2 - (H - 4) * v / max)).join(" ");
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  svg.append(svgEl("polyline", { points, fill: "none", stroke: "var(--ink2)", "stroke-width": 1.5 }));
+  return svg;
+}
+function tile(label, value, sub, level, trend) {
+  const box = el("div", null, "panel");
+  const head = el("div", null, "row"); head.append(el("span", label, "label"));
+  if (level) head.append(el("i", null, "dot " + level));
+  box.append(head, el("div", value, "value"), el("div", sub, "sub"));
+  const line = spark(trend); if (line) box.append(line);
+  $("tiles").append(box);
+}
+const good = (value, test) => (known(value) ? (test ? "good" : "bad") : null);
+const webLine = ((data.charts || {}).requests || []).find(s => s.name === "web");
+tile("Services up", known(k.services_ok) ? k.services_ok + " / " + k.services_total : "–", "with every pod ready", good(k.services_ok, k.services_ok === k.services_total));
+tile("Pods ready", known(k.pods_ready) ? k.pods_ready + " / " + k.pods_total : "–", "of the four services", good(k.pods_ready, k.pods_ready === k.pods_total));
+tile("Restarts", show(k.restarts), "since the pods started", good(k.restarts, k.restarts < 3));
+tile("Web requests / s", show(k.web_requests_per_s), "where customers come in", null, webLine && webLine.points.map(p => p[1]));
+tile("Orders, 15 min", show(k.orders), "paid orders in the logs", null, data.checkouts && data.checkouts.map(c => c[1]));
+tile("Revenue, 15 min", known(k.revenue) ? "$" + k.revenue.toLocaleString() : "–", "sum of accepted payments");
+tile("Payment success", show(k.success_pct, "%"), show(k.failed_payments) + " failed", good(k.success_pct, k.success_pct >= 95));
+tile("Error lines, 15 min", show(k.error_lines), "in CloudWatch Logs", good(k.error_lines, k.error_lines <= 5), data.errors_time && data.errors_time.map(e => e[1]));
+
+// needs attention
+if (!(data.problems || []).length) {
+  const ok = el("div", null, "panel row"); ok.style.justifyContent = "flex-start";
+  ok.append(el("i", null, "dot " + (data.status === "healthy" ? "good" : "")), el("span", data.status ? "Nothing needs attention in this snapshot." : "No data.")); $("problems").append(ok);
+}
+(data.problems || []).forEach(p => {
+  const box = el("div", null, "panel"), head = el("div", null, "name");
+  head.append(el("i", null, "dot " + (p.severity === "bad" ? "bad" : "warn")), el("span", (p.severity === "bad" ? "Critical" : "Warning") + " · " + p.service + ": " + p.title));
+  const evidence = el("div"); evidence.append(el("code", p.evidence));
+  box.append(head, evidence, el("div", "Next step: " + p.action, "sub"));
+  $("problems").append(box);
+});
+
+// service cards
+function meter(box, label, pct) {
+  const row = el("div", null, "row"); row.append(el("span", label, "label"), el("span", show(pct, "%"))); box.append(row);
+  const bar = el("div", null, "meter"), fill = el("b", null, pct > 80 ? "high" : ""); fill.style.width = Math.min(100, pct || 0) + "%"; bar.append(fill, el("u")); box.append(bar);
+}
+(data.services || []).forEach(s => {
+  const box = el("div", null, "panel"), head = el("div", null, "name");
+  const [level, word] = s.ready === 0 ? ["bad", "down"] : s.ready < s.desired || s.cpu_pct > 80 || s.memory_pct > 80 || s.errors > 5 || s.error_5xx_pct > 5 ? ["warn", "check"] : ["good", "ok"];
+  const sw = el("i", null, "swatch"); sw.style.background = `var(--${s.name})`;
+  const state = el("span", null, "state label"); state.append(el("i", null, "dot " + level), el("span", word));
+  head.append(sw, el("span", s.name), state);
+  box.append(head);
+  const line = (a, b) => { const row = el("div", null, "row"); row.append(el("span", a, "label"), el("span", b)); box.append(row); };
+  line("Pods ready", s.ready + " / " + s.desired);
+  line("Restarts", show(s.restarts));
+  meter(box, "CPU of limit", s.cpu_pct);
+  meter(box, "Memory of limit", s.memory_pct);
+  line("Requests / s", show(s.requests_per_s));
+  line("5xx answers", show(s.error_5xx_pct, "%"));
+  line("Error lines, 15 min", show(s.errors));
+  $("services").append(box);
+});
+
+// charts
+const tip = $("tip");
+function showTip(event, title, rows) {
+  tip.replaceChildren(el("strong", title), ...rows.map(r => el("div", r)));
+  tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(event.clientX + 12, window.innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = Math.max(8, event.clientY - tip.offsetHeight - 12) + "px";
+}
+function chartBox(title) { const box = el("div", null, "panel"); box.append(el("div", title, "label")); $("charts").append(box); return box; }
+function legend(box, items) {
+  const row = el("div", null, "legend");
+  items.forEach(([name, colour]) => { const item = el("span"), sw = el("i", null, "swatch"); sw.style.background = colour; item.append(sw, name); row.append(item); });
+  box.append(row);
+}
+function numbers(box, heads, rows) {
+  const d = el("details"), wrap = el("div", null, "scroll"), t = el("table"); d.append(el("summary", "Show the numbers"), wrap); wrap.append(t);
+  [heads, ...rows].forEach((cells, i) => { const tr = el("tr"); cells.forEach(c => tr.append(el(i ? "td" : "th", String(c)))); t.append(tr); });
+  box.append(d);
+}
+const W = 480, H = 190, L = 34, R = 8, T = 12, B = 22;
+const nice = v => { const step = 10 ** Math.floor(Math.log10(v)); return [1, 2, 4, 6, 8, 10].map(n => n * step).find(n => n >= v); };
+function frame(title, max, limit) {
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title }), y = v => T + (H - T - B) * (1 - v / max);
+  [0, max / 2, max].forEach(v => svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" }), svgEl("text", { x: L - 5, y: y(v) + 4, "text-anchor": "end" }, +v.toFixed(1))));
+  if (limit) svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(limit), y2: y(limit), stroke: "var(--bad)", "stroke-dasharray": "4 4" }), svgEl("text", { x: W - R, y: y(limit) - 4, "text-anchor": "end" }, "alert at " + limit + "%"));
+  return { svg, y };
+}
+function lineChart(title, lines, { limit, floor = 1, unit = "" } = {}) {
+  const box = chartBox(title), usable = (lines || []).filter(s => s.points.length > 1);
+  if (!usable.length) { box.append(el("div", "No data.", "sub")); return; }
+  const times = usable.reduce((a, s) => (s.points.length > a.length ? s.points.map(p => p[0]) : a), []);
+  const max = nice(Math.max(floor, limit ? 100 : 0, ...usable.flatMap(s => s.points.map(p => p[1]))));
+  const { svg, y } = frame(title, max, limit), x = i => L + (W - L - R) * i / (times.length - 1);
+  usable.forEach(s => {
+    const at = new Map(s.points);
+    svg.append(svgEl("polyline", { points: times.map((t, i) => (at.has(t) ? x(i) + "," + y(at.get(t)) : null)).filter(Boolean).join(" "), fill: "none", stroke: `var(--${s.name})`, "stroke-width": 2, "stroke-linejoin": "round" }));
+  });
+  svg.append(svgEl("text", { x: L, y: H - 6 }, times[0]), svgEl("text", { x: W - R, y: H - 6, "text-anchor": "end" }, times[times.length - 1]));
+  const cross = svgEl("line", { y1: T, y2: H - B, stroke: "var(--ink2)", visibility: "hidden" }); svg.append(cross);
+  svg.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(times.length - 1, Math.round(((e.clientX - r.left) * W / r.width - L) / (W - L - R) * (times.length - 1))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    showTip(e, times[i], usable.map(s => s.name + ": " + show(new Map(s.points).get(times[i]), unit)));
+  });
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  box.append(svg);
+  legend(box, usable.map(s => [s.name, `var(--${s.name})`]));
+  numbers(box, ["Time", ...usable.map(s => s.name)], times.map(t => [t, ...usable.map(s => show(new Map(s.points).get(t)))]));
+}
+function checkoutChart(rows) {
+  const title = "Checkouts, per 2 minutes", box = chartBox(title);
+  if (!rows || !rows.length) { box.append(el("div", rows ? "No checkouts in this period." : "No data.", "sub")); return; }
+  const max = nice(Math.max(...rows.map(r => r[1] + r[2]), 2)), { svg, y } = frame(title, max), step = (W - L - R) / rows.length;
+  rows.forEach(([time, paid, failed], i) => {
+    const left = L + i * step + 1, width = Math.max(2, step - 3);
+    if (paid) svg.append(svgEl("rect", { x: left, width, y: y(paid), height: y(0) - y(paid), rx: 2, fill: "var(--web)" }));
+    if (failed) svg.append(svgEl("rect", { x: left, width, y: y(paid + failed), height: Math.max(1, y(paid) - y(paid + failed) - (paid ? 2 : 0)), rx: 2, fill: "var(--bad)" }));
+    const hit = svgEl("rect", { x: L + i * step, width: step, y: T, height: H - T - B, fill: "transparent" });
+    hit.addEventListener("pointermove", e => showTip(e, time, ["paid: " + paid, "failed: " + failed]));
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; });
+    svg.append(hit);
+  });
+  svg.append(svgEl("text", { x: L, y: H - 6 }, rows[0][0]), svgEl("text", { x: W - R, y: H - 6, "text-anchor": "end" }, rows[rows.length - 1][0]));
+  box.append(svg);
+  legend(box, [["paid", "var(--web)"], ["failed", "var(--bad)"]]);
+  numbers(box, ["Time", "Paid", "Failed"], rows);
+}
+function errorChart(rows) {
+  const title = "Error log lines, per 2 minutes", box = chartBox(title);
+  if (!rows) { box.append(el("div", "No data.", "sub")); return; }
+  const max = nice(Math.max(...rows.map(r => r[1]), 4)), { svg, y } = frame(title, max), step = (W - L - R) / rows.length;
+  rows.forEach(([time, count], i) => {
+    if (count) svg.append(svgEl("rect", { x: L + i * step + 1, width: Math.max(2, step - 3), y: y(count), height: y(0) - y(count), rx: 2, fill: "var(--bad)" }));
+    const hit = svgEl("rect", { x: L + i * step, width: step, y: T, height: H - T - B, fill: "transparent" });
+    hit.addEventListener("pointermove", e => showTip(e, time, ["errors: " + count]));
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; });
+    svg.append(hit);
+  });
+  svg.append(svgEl("text", { x: L, y: H - 6 }, rows[0][0]), svgEl("text", { x: W - R, y: H - 6, "text-anchor": "end" }, rows[rows.length - 1][0]));
+  box.append(svg);
+  if (!rows.some(r => r[1])) box.append(el("div", "No error lines in this period.", "sub"));
+  numbers(box, ["Time", "Errors"], rows);
+}
+const charts = data.charts || {};
+checkoutChart(data.checkouts);
+errorChart(data.errors_time);
+lineChart("Requests per second", charts.requests, { unit: " /s" });
+lineChart("5xx answers, % of requests", charts.errors_5xx, { floor: 5, unit: "%" });
+lineChart("CPU, % of limit (busiest pod)", charts.cpu, { limit: 80, unit: "%" });
+lineChart("Memory, % of limit (fullest pod)", charts.memory, { limit: 80, unit: "%" });
+
+// tables
+function table(id, heads, rows, empty) {
+  const t = $(id);
+  if (!rows || !rows.length) { const tr = el("tr"); tr.append(el("td", rows ? empty : "No data.", "sub")); t.append(tr); return; }
+  [heads, ...rows].forEach((cells, i) => { const tr = el("tr"); cells.forEach(c => tr.append(el(i ? "td" : "th", known(c) ? String(c) : "–"))); t.append(tr); });
+}
+table("errors", ["Service", "Message", "Count"], data.top_errors && data.top_errors.map(e => [e.service, e.message, e.count]), "No error lines.");
+table("events", ["Object", "Reason", "Message", "Count"], data.events && data.events.map(e => [e.object, e.reason, e.message, e.count]), "No warning events.");
+table("pods", ["Pod", "Ready", "Restarts", "Waiting", "Last stop", "Memory limit"],
+  data.pods && data.pods.length ? data.pods.map(p => [p.name, p.ready ? "yes" : "no", p.restarts, p.waiting_reason, p.last_stop_reason, p.memory_limit]) : null, "No pods.");
+</script>

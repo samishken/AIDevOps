@@ -1,0 +1,14 @@
+# Prometheus and Grafana (chart kube-prometheus-stack), kept small for a demo.
+alertmanager:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    serviceMonitorSelectorNilUsesHelmValues: false     # also read our ServiceMonitor in the edshopper namespace
+    resources:
+      requests: { cpu: 200m, memory: 400Mi }
+# EKS manages the control plane, so these cannot be scraped
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }
