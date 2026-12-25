@@ -32,5 +32,5 @@ dist/
 *.pkl
 
 # edshopper infra (temporarily untracked)
-V1/Agentic_AI/edshopper_ops_agent_claude/infra/
-V1/Agentic_AI/edshopper_ops_agent_claude/reports/
+V1/Agentic_AI/edshopper_ops_agent_claude_desktop/infra/
+V1/Agentic_AI/edshopper_ops_agent_claude_desktop/reports/
